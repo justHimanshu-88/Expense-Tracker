@@ -1,0 +1,240 @@
+/* 1. Backdrop Overlay */
+.status-modal-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    background-color: rgba(15, 23, 42, 0.5);
+    backdrop-filter: blur(2.7px);
+    -webkit-backdrop-filter: blur(4px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    animation: modalBackdropFadeIn 0.2s ease-out forwards;
+}
+
+@keyframes modalBackdropFadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* 2. Square Dialog Box */
+.status-modal-square {
+    width: 100%;
+    max-width: 210px;
+    aspect-ratio: 1 / 1;
+    background-color: #FFFFFF;
+    border: 1px solid #E2E8F0;
+    border-radius: 14px;
+    box-shadow: 0 20px 35px -8px rgba(15, 23, 42, 0.2), 0 0 0 1px rgba(0, 0, 0, 0.04);
+    padding: 0.75rem 1.25rem 1rem 1.25rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    animation: modalSquarePopIn 0.3s forwards;
+    transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+@keyframes modalSquarePopIn {
+    0% {
+        opacity: 0;
+        transform: scale(0.85);
+        filter: blur(4px);
+    }
+
+    100% {
+        opacity: 1;
+        transform: scale(1);
+        filter: blur(0);
+    }
+}
+
+/* Dark Mode Modal Card */
+[data-theme="dark"] .status-modal-square {
+    background-color: #1E293B;
+    border-color: #334155;
+    box-shadow: 0 25px 45px -10px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.05);
+}
+
+/* 3. Icon Badge Container */
+.status-modal-icon-badge {
+    width: 60px;
+    height: 60px;
+    margin-bottom: 0.85rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.status-icon-svg {
+    width: 56px;
+    height: 56px;
+    display: block;
+}
+
+/* Semantic Colors for Circles & Strokes */
+.status-modal-icon-badge.success {
+    color: #10B981;
+}
+
+.status-modal-icon-badge.conflict {
+    color: #F59E0B;
+}
+
+.status-modal-icon-badge.error {
+    color: #EF4444;
+}
+
+[data-theme="dark"] .status-modal-icon-badge.success {
+    color: #34D399;
+}
+
+[data-theme="dark"] .status-modal-icon-badge.conflict {
+    color: #FBBF24;
+}
+
+[data-theme="dark"] .status-modal-icon-badge.error {
+    color: #F87171;
+}
+
+/* Background outline circle */
+.status-icon-circle-bg {
+    stroke: currentColor;
+    stroke-width: 2.5;
+    opacity: 0.2;
+}
+
+/* 4. Stroke Animations */
+
+/* A. Success Checkmark Animation */
+.animated-check .status-icon-check-path {
+    stroke: currentColor;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: drawCheck 0.85s 0.25s forwards;
+}
+
+@keyframes drawCheck {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* B. Conflict Warning Pulse Animation */
+.animated-warning {
+    animation: warnPulse 0.5s ease-in-out;
+}
+
+.status-icon-warn-line {
+    stroke: currentColor;
+}
+
+@keyframes warnPulse {
+    0% {
+        transform: scale(0.85);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+/* C. Error Cross Animation */
+.animated-cross .status-icon-cross-path {
+    stroke: currentColor;
+    stroke-dasharray: 48;
+    stroke-dashoffset: 48;
+    animation: drawCross 0.75s 0.15s forwards;
+}
+
+@keyframes drawCross {
+    to {
+        stroke-dashoffset: 0;
+    }
+}
+
+/* 5. Typography */
+.status-modal-body {
+    padding: 0 0.5rem;
+}
+
+.status-modal-title {
+    font-size: 0.95rem;
+    font-weight: 700;
+    letter-spacing: -0.01em;
+    color: #0F172A;
+    margin: 0 0 0.35rem 0;
+    line-height: 1.3;
+}
+
+[data-theme="dark"] .status-modal-title {
+    color: #F8FAFC;
+}
+
+.status-modal-desc {
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: #64748B;
+    margin: 0;
+}
+
+[data-theme="dark"] .status-modal-desc {
+    color: #94A3B8;
+}
+
+/* 6. Subtle Auto-Dismiss Progress Track at Bottom Edge */
+.status-modal-progress-track {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background-color: rgba(0, 0, 0, 0.05);
+}
+
+[data-theme="dark"] .status-modal-progress-track {
+    background-color: rgba(255, 255, 255, 0.08);
+}
+
+.status-modal-progress-bar {
+    height: 100%;
+    width: 100%;
+    transform-origin: left center;
+    animation: countdownShrink linear forwards;
+}
+
+.status-modal-progress-bar.success {
+    background-color: #10B981;
+}
+
+.status-modal-progress-bar.conflict {
+    background-color: #F59E0B;
+}
+
+.status-modal-progress-bar.error {
+    background-color: #EF4444;
+}
+
+@keyframes countdownShrink {
+    from {
+        transform: scaleX(1);
+    }
+
+    to {
+        transform: scaleX(0);
+    }
+}

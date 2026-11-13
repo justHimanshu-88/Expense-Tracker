@@ -16,6 +16,11 @@
     --reg-text-secondary: #64748B;
     --reg-text-muted: #94A3B8;
 
+    --reg-color-success: #10B981;
+    --reg-color-success-bg: rgba(16, 185, 129, 0.12);
+    --reg-color-error: #EF4444;
+    --reg-color-error-bg: rgba(239, 68, 68, 0.1);
+
     --reg-radius-card: 24px;
     --reg-radius-control: 12px;
     --reg-radius-pill: 9999px;
@@ -43,6 +48,11 @@
     --reg-text-primary: #F8FAFC;
     --reg-text-secondary: #94A3B8;
     --reg-text-muted: #64748B;
+
+    --reg-color-success: #34D399;
+    --reg-color-success-bg: rgba(52, 211, 153, 0.15);
+    --reg-color-error: #F87171;
+    --reg-color-error-bg: rgba(248, 113, 113, 0.15);
 
     --reg-shadow-card: 0 20px 40px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
     --reg-shadow-button: 0 4px 14px 0 rgba(99, 102, 241, 0.4);
@@ -298,12 +308,33 @@
     gap: 0.35rem;
 }
 
+.reg-label-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
 .reg-field-label {
     font-size: 0.6875rem;
     font-weight: 700;
     text-transform: uppercase;
     letter-spacing: 0.06em;
     color: var(--reg-text-secondary);
+}
+
+.reg-badge-hint {
+    font-size: 0.625rem;
+    font-weight: 600;
+    padding: 0.15rem 0.45rem;
+    border-radius: 6px;
+    background-color: var(--reg-surface-subtle);
+    color: var(--reg-text-muted);
+    transition: all 0.2s ease;
+}
+
+.reg-badge-hint.valid {
+    background-color: var(--reg-color-success-bg);
+    color: var(--reg-color-success);
 }
 
 .reg-input-wrapper {
@@ -344,6 +375,22 @@
     background-color: var(--reg-surface-card);
     border-color: var(--reg-border-focus);
     box-shadow: 0 0 0 3px var(--reg-brand-ring);
+}
+
+.reg-input-success-icon {
+    position: absolute;
+    right: 0.875rem;
+    color: var(--reg-color-success);
+    display: flex;
+    align-items: center;
+    pointer-events: none;
+}
+
+.reg-field-error-text {
+    font-size: 0.72rem;
+    color: var(--reg-color-error);
+    margin: 0.15rem 0 0 0;
+    line-height: 1.3;
 }
 
 .reg-trailing-btn {

@@ -1,11 +1,23 @@
+import axios from "axios";
 import useTheme from "../../context/theme/useTheme";
 import { useState, useRef } from "react";
+import { useNavigate } from "react-router";
+import { ModalPopup } from "../../components/ModalPopup";
 import "./RegisterPage.css";
 
 
 export function RegisterPage() {
 
     const { theme, setTheme } = useTheme();
+    const navigate = useNavigate();
+
+    // Modal Popup state
+    const [modal, setModal] = useState({
+        isOpen: false,
+        type: '',
+        title: '',
+        message: '',
+    });
 
     // Form input states
     const [avatarPreview, setAvatarPreview] = useState(null);
@@ -18,6 +30,31 @@ export function RegisterPage() {
 
     // File input ref for the avatar trigger
     const fileInputRef = useRef(null);
+
+    const validateUsername = (username) => {
+        if (!username) return "Username is required";
+        if (username.length < 3) return "Must be at least 3 characters";
+
+        const invalidCharRegex = /[^a-zA-Z0-9_\-.@]/;
+        if (invalidCharRegex.test(username)) return "Only letters, numbers, and ( - _ . @ ) are allowed";
+
+        const formatRegex = /^[a-zA-Z]+[-_.@][0-9]+$/;
+        if (!formatRegex.test(username)) return "Format must be: letters + ( - _ . @ ) + numbers (e.g. example_1)";
+
+        return null;
+    };
+
+    const validateEmail = (email) => {
+        if (!email) return "Email is required";
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        if (!emailRegex.test(email.trim())) return "Please Enter a valid email address";
+
+        return null;
+    };
+
+    const usernameError = validateUsername(username);
+    const emailError = validateEmail(email);
 
     // Handle image upload and local preview URL
     const handleAvatarChange = (e) => {
@@ -35,8 +72,91 @@ export function RegisterPage() {
         }
     };
 
+    const handleSubmit = async (e) => {
+        e.preventDefault();
+
+        if (usernameError || emailError) {
+            setModal({
+                isOpen: true,
+                type: "conflict",
+                title: "Validation Error",
+                message: usernameError || emailError
+            });
+
+            return;
+        }
+
+        const formData = new FormData();
+        formData.append("username", username?.trim().toLowerCase());
+        formData.append("fullname", fullName?.trim());
+        formData.append("email", email?.trim().toLowerCase());
+        formData.append("password", password?.trim());
+        if (avatarFile) formData.append("avatar", avatarFile);
+
+        try {
+            const response = await axios.post("http://localhost:8000/api/v1/user/register", formData);
+
+            const { data, status, statusText } = response;
+
+            if (data && status === 201 && statusText === "Created") {
+                setModal({
+                    isOpen: true,
+                    type: "success",
+                    title: "Account Created Successfully",
+                    message: "Navigating to Login page..."
+                });
+            }
+
+        } catch (error) {
+            const { data, status, statusText } = error.response || {};
+
+            if (data && status === 400 && statusText === "Bad Request" && data.message === "All fields are required") {
+                setModal({
+                    isOpen: true,
+                    type: "conflict",
+                    title: "All fields are Requried !"
+                });
+
+            } else if (data && status === 409 && statusText === "Conflict" && data.message === "User with email or username already exists") {
+                setModal({
+                    isOpen: true,
+                    type: "conflict",
+                    title: "User already exists",
+                    message: "Please try a different username or email"
+                });
+
+            } else if (data && status === 500 && statusText === "Internal Server Error" && data.message === "something went wrong while registering the User") {
+                setModal({
+                    isOpen: true,
+                    type: "error",
+                    title: "Internal Server Error",
+                    message: "Something went wrong while registering"
+                });
+
+            } else if (error) {
+                setModal({
+                    isOpen: true,
+                    type: "error",
+                    title: "An Error Occured !",
+                    message: error.message || "something went wrong"
+                });
+            }
+        }
+    };
+
     return (
         <div className="register-page-wrapper" data-theme={theme}>
+
+            {/* Modal Popup */}
+            <ModalPopup
+                isOpen={modal.isOpen}
+                type={modal.type}
+                title={modal.title}
+                message={modal.message}
+                onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
+                navigateTo={"/login"}
+            />
+
             {/* Top Navigation Header */}
             <header className={`reg-top-bar ${theme === "dark" ? "dark" : ""}`}>
                 <div className="reg-top-bar-content">
@@ -68,7 +188,7 @@ export function RegisterPage() {
                             <button
                                 type="button"
                                 className="reg-auth-toggle-btn"
-                                onClick={() => { }}
+                                onClick={() => { navigate("/login") }}
                             >
                                 Sign In
                             </button>
@@ -214,7 +334,7 @@ export function RegisterPage() {
                     </div>
 
                     {/* Registration Form */}
-                    <form className="reg-form">
+                    <form className="reg-form" onSubmit={handleSubmit}>
                         {/* Full Name */}
                         <div className="reg-field-group">
                             <label className="reg-field-label" htmlFor="fullName">
@@ -243,7 +363,7 @@ export function RegisterPage() {
                                     placeholder="Enter your full name"
                                     className="reg-input"
                                     value={fullName}
-                                    onChange={(e) => setFullName(e.target.value)}
+                                    onChange={(e) => setFullName(e.target.value.trimStart())}
                                     required
                                 />
                             </div>
@@ -251,9 +371,16 @@ export function RegisterPage() {
 
                         {/* Username */}
                         <div className="reg-field-group">
-                            <label className="reg-field-label" htmlFor="username">
-                                Username
-                            </label>
+                            <div className="reg-label-row">
+                                <label className="reg-field-label" htmlFor="username">Username</label>
+                                {
+                                    username && (
+                                        <span className={`reg-badge-hint ${!usernameError ? "valid" : ""}`}>
+                                            {!usernameError ? "Valid format" : "Letter + [-_ .@] + Number"}
+                                        </span>
+                                    )
+                                }
+                            </div>
                             <div className="reg-input-wrapper">
                                 <span className="reg-input-icon">
                                     <svg
@@ -277,17 +404,49 @@ export function RegisterPage() {
                                     placeholder="Enter your username"
                                     className="reg-input"
                                     value={username}
-                                    onChange={(e) => setUsername(e.target.value)}
+                                    onChange={(e) => setUsername(e.target.value.trim().toLowerCase())}
                                     required
                                 />
+                                {
+                                    username && !usernameError && (
+                                        <span className="reg-input-success-icon">
+                                            <svg
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.5"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                        </span>
+                                    )
+                                }
                             </div>
+                            {
+                                username && usernameError && (
+                                    <p className="reg-field-error-text">{usernameError}</p>
+                                )
+                            }
                         </div>
 
                         {/* Email */}
                         <div className="reg-field-group">
-                            <label className="reg-field-label" htmlFor="email">
-                                Email Address
-                            </label>
+                            <div className="reg-label-row">
+                                <label className="reg-field-label" htmlFor="email">Email Address</label>
+                                {
+                                    email && (
+                                        <span className={`reg-badge-hint ${!emailError ? "valid" : ""}`}>
+                                            {
+                                                !emailError ? "Valid email" : "Format check"
+                                            }
+                                        </span>
+                                    )
+                                }
+                            </div>
                             <div className="reg-input-wrapper">
                                 <span className="reg-input-icon">
                                     <svg
@@ -311,10 +470,33 @@ export function RegisterPage() {
                                     placeholder="Enter your email address"
                                     className="reg-input"
                                     value={email}
-                                    onChange={(e) => setEmail(e.target.value)}
+                                    onChange={(e) => setEmail(e.target.value.trim())}
                                     required
                                 />
+                                {
+                                    email && !emailError && (
+                                        <span className="reg-input-success-icon">
+                                            <svg
+                                                width="16"
+                                                height="16"
+                                                viewBox="0 0 24 24"
+                                                fill="none"
+                                                stroke="currentColor"
+                                                strokeWidth="2.5"
+                                                strokeLinecap="round"
+                                                strokeLinejoin="round"
+                                            >
+                                                <polyline points="20 6 9 17 4 12" />
+                                            </svg>
+                                        </span>
+                                    )
+                                }
                             </div>
+                            {
+                                email && emailError && (
+                                    <p className="reg-field-error-text">{emailError}</p>
+                                )
+                            }
                         </div>
 
                         {/* Password */}
@@ -345,7 +527,7 @@ export function RegisterPage() {
                                     placeholder="Enter your password"
                                     className="reg-input"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value)}
+                                    onChange={(e) => setPassword(e.target.value.trim())}
                                     required
                                 />
                                 <button
@@ -402,7 +584,7 @@ export function RegisterPage() {
                         <button
                             type="button"
                             className="reg-link-inline"
-                            onClick={() => { }}
+                            onClick={() => { navigate("/login") }}
                         >
                             Sign In
                         </button>
