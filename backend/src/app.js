@@ -23,5 +23,9 @@ import transactionRouter from "./routes/transaction.routes.js";
 app.use("/api/v1/user", userRouter);
 app.use("/api/v1/transaction", transactionRouter);
 
+//error handler ( for frontend error handling )
+import errorHandler from "./middlewares/error.middleware.js";
+app.use(errorHandler);
+
 
 export { app }
