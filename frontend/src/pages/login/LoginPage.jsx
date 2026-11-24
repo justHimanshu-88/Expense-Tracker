@@ -1,24 +1,98 @@
+import api from "../../api/axios.js";
 import useTheme from "../../context/theme/useTheme";
+import useAuth from "../../context/auth/useAuth";
 import { useState } from "react";
+import { useNavigate } from "react-router";
+import { ModalPopup } from "../../components/ModalPopup";
 import "./LoginPage.css";
 
 
 export function LoginPage() {
 
     const { theme, setTheme } = useTheme();
+    const { setUser, setIsAuthenticated } = useAuth();
+    const navigate = useNavigate();
 
     const [identifier, setIdentifier] = useState('');
     const [password, setPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
-    const [remember, setRemember] = useState(false);
+
+    const [modal, setModal] = useState({
+        isOpen: false,
+        type: '',
+        title: '',
+        message: '',
+    });
 
 
-    const handleSubmit = (e) => {
+    const handleSubmit = async (e) => {
         e.preventDefault();
+
+        const loginData = {
+            identifier: identifier?.trim().toLowerCase(),
+            password: password?.trim()
+        };
+
+        try {
+            const response = await api.post("/user/login", loginData);
+
+            const { status } = response;
+
+            if (status === 200) {
+                setModal({
+                    isOpen: true,
+                    type: "success",
+                    title: "Logged In Successfully"
+                })
+
+                setUser(response?.data?.data);
+                setIsAuthenticated(true);
+            }
+
+        } catch (error) {
+            const { status } = error.response || {};
+
+            if (status === 404) {
+                setModal({
+                    isOpen: true,
+                    type: "conflict",
+                    title: "User doesn't Exists",
+                    message: "Invalid email or username"
+                })
+
+            } else if (status === 401) {
+                setModal({
+                    isOpen: true,
+                    type: "conflict",
+                    title: "Invalid user credential",
+                    message: "Invalid Password"
+                })
+
+            } else if (error) {
+                setModal({
+                    isOpen: true,
+                    type: "error",
+                    title: "An Error Occured!",
+                    message: error.response?.data?.message || error.message || "something went wrong"
+                })
+            }
+
+        }
     };
 
     return (
         <div className="login-page" data-theme={theme}>
+
+            {/* Modal Popup */}
+            <ModalPopup
+                isOpen={modal.isOpen}
+                type={modal.type}
+                title={modal.title}
+                message={modal.message}
+                onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
+                navigateTo={"/"}
+            />
+
             <header className={theme === "dark" ? "dark top-bar" : "top-bar"}>
                 <div className="top-bar-container">
                     <div className="brand-header-flex">
@@ -61,6 +135,7 @@ export function LoginPage() {
                                 type="button"
                                 id="btn-tab-signup"
                                 className="btn-segment"
+                                onClick={() => navigate("/register")}
                             >
                                 Sign Up
                             </button>
@@ -218,7 +293,7 @@ export function LoginPage() {
                                                 className="pure-input"
                                                 placeholder="Enter your username or email"
                                                 value={identifier}
-                                                onChange={(e) => setIdentifier(e.target.value)}
+                                                onChange={(e) => setIdentifier(e.target.value.toLowerCase())}
                                                 required
                                             />
                                         </div>
@@ -295,17 +370,6 @@ export function LoginPage() {
                                         </div>
                                     </div>
 
-                                    <div className="form-options-row">
-                                        <label className="checkbox-container">
-                                            <input
-                                                type="checkbox"
-                                                checked={remember}
-                                                onChange={(e) => setRemember(e.target.checked)}
-                                            />
-                                            <span>Remember for 30 days</span>
-                                        </label>
-                                    </div>
-
                                     <button type="submit" className="btn-submit-primary">
                                         Log In to Dashboard
                                     </button>
@@ -317,6 +381,7 @@ export function LoginPage() {
                                         type="button"
                                         id="btn-toggle-auth-mode"
                                         className="btn-switch-mode"
+                                        onClick={() => navigate("/register")}
                                     >
                                         Sign up for free
                                     </button>

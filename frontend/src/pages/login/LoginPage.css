@@ -457,32 +457,7 @@
     color: var(--color-text-primary);
 }
 
-/* Checkbox & Forgot Password */
-.form-options-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 0.5rem 0 1.25rem 0;
-}
-
-.checkbox-container {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    cursor: pointer;
-    user-select: none;
-    font-size: 0.75rem;
-    font-weight: 500;
-    color: var(--color-text-secondary);
-}
-
-.checkbox-container input[type="checkbox"] {
-    accent-color: var(--color-brand-primary);
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-}
-
+/* Forgot Password */
 .link-action {
     font-size: 0.75rem;
     font-weight: 600;
@@ -503,6 +478,7 @@
 .btn-submit-primary {
     width: 100%;
     padding: 0.8125rem 1rem;
+    margin-top: 28px; 
     font-size: 0.875rem;
     font-weight: 700;
     font-family: inherit;

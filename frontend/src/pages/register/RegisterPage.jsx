@@ -1,4 +1,4 @@
-import axios from "axios";
+import api from "../../api/axios.js";
 import useTheme from "../../context/theme/useTheme";
 import { useState, useRef } from "react";
 import { useNavigate } from "react-router";
@@ -94,7 +94,7 @@ export function RegisterPage() {
         if (avatarFile) formData.append("avatar", avatarFile);
 
         try {
-            const response = await axios.post("http://localhost:8000/api/v1/user/register", formData);
+            const response = await api.post("/user/register", formData);
 
             const { data, status, statusText } = response;
 
@@ -527,7 +527,7 @@ export function RegisterPage() {
                                     placeholder="Enter your password"
                                     className="reg-input"
                                     value={password}
-                                    onChange={(e) => setPassword(e.target.value.trim())}
+                                    onChange={(e) => setPassword(e.target.value)}
                                     required
                                 />
                                 <button
