@@ -6,6 +6,7 @@ import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
 import { uploadOnCloudinary } from "../utils/cloudinary.js";
 import { v2 as cloudinary } from "cloudinary";
+import { cookieOptions } from "../constants.js";
 
 
 const generateAccessAndRefreshTokens = async (user) => {
@@ -72,13 +73,13 @@ const registerUser = asyncHandler(async (req, res) => {
 
 const loginUser = asyncHandler(async (req, res) => {
 
-    const { username, email, password } = req.body;
+    const { identifier, password } = req.body;
 
 
-    if (!(username || email)) throw new ApiError(400, "username or email is required");
+    if (!identifier.trim()) throw new ApiError(400, "username or email is required");
 
     const user = await User.findOne({
-        $or: [{ username }, { email }]
+        $or: [{ username: identifier }, { email: identifier }]
     });
 
     if (!user) throw new ApiError(404, "User does not exists");
@@ -91,15 +92,20 @@ const loginUser = asyncHandler(async (req, res) => {
 
     const loggedInUser = await User.findById(user._id).select("-password -refreshToken");
 
-    const options = {
-        httpOnly: true,
-        secure: true
+    const accessTokenOptions = {
+        ...cookieOptions,
+        maxAge: 60 * 60 * 1000,  // 1 hour
+    };
+
+    const refreshTokenOptions = {
+        ...cookieOptions,
+        maxAge: 30 * 24 * 60 * 60 * 1000,  // 30 days
     };
 
     return res
     .status(200)
-    .cookie("accessToken", accessToken, options)
-    .cookie("refreshToken", refreshToken, options)
+    .cookie("accessToken", accessToken, accessTokenOptions)
+    .cookie("refreshToken", refreshToken, refreshTokenOptions)
     .json(
         new ApiResponse(
             200, loggedInUser, "User logged In successfully"
@@ -118,15 +124,11 @@ const logoutUser = asyncHandler(async (req, res) => {
         }
     );
 
-    const options = {
-        httpOnly: true,
-        secure: true
-    };
 
     return res
-    .status(201)
-    .clearCookie("accessToken", options)
-    .clearCookie("refreshToken", options)
+    .status(200)
+    .clearCookie("accessToken", cookieOptions)
+    .clearCookie("refreshToken", cookieOptions)
     .json(
         new ApiResponse(200, {}, "User logged Out Successfully")
     );
@@ -152,15 +154,20 @@ const refreshAccessToken = asyncHandler(async (req, res) => {
 
         const { accessToken, refreshToken } = await generateAccessAndRefreshTokens(user);
 
-        const options = {
-            httpOnly: true,
-            secure: true,
+        const accessTokenOptions = {
+            ...cookieOptions,
+            maxAge: 60 * 60 * 1000,  // 1 hour
+        };
+
+        const refreshTokenOptions = {
+            ...cookieOptions,
+            maxAge: 30 * 24 * 60 * 60 * 1000,  // 30 days
         };
 
         return res
         .status(200)
-        .cookie("accessToken", accessToken, options)
-        .cookie("refreshToken", refreshToken, options)
+        .cookie("accessToken", accessToken, accessTokenOptions)
+        .cookie("refreshToken", refreshToken, refreshTokenOptions)
         .json(
             new ApiResponse(
                 200,
