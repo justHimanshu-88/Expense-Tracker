@@ -1,6 +1,7 @@
 import jwt from "jsonwebtoken";
 import mongoose from "mongoose";
 import { User } from "../models/user.model.js";
+import { Transaction } from "../models/transaction.model.js";
 import { asyncHandler } from "../utils/asyncHandler.js";
 import { ApiError } from "../utils/ApiError.js";
 import { ApiResponse } from "../utils/ApiResponse.js";
@@ -264,23 +265,12 @@ const updateUserAvatar = asyncHandler(async (req, res) => {
 
 const getUserTransactionHistory = asyncHandler(async (req, res) => {
 
-    const transactions = await User.aggregate([
-        {
-            $match: {
-                _id: new mongoose.Types.ObjectId(req.user?._id)
-            }
-        },
-        {
-            $lookup: {
-                from: "transactions",
-                localField: "_id",
-                foreignField: "user",
-                as: "transactionHistory"
-            }
-        }
-    ]);
+    const transactions = await Transaction.find({ user: req.user?._id })
+        .select("-updatedAt -createdAt -__v")
+        .sort({ date: -1 })
+        .lean();
 
-    if (!transactions?.length) throw new ApiError(404, "user does not exists");
+    if (!transactions?.length) throw new ApiError(404, "No Transactions Found.");
 
     return res
     .status(200)

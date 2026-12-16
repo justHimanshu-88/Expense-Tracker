@@ -1,0 +1,1082 @@
+/* 1. Design Tokens */
+:root {
+    /* Brand Accents */
+    --dash-brand: #5A4CE6;
+    --dash-brand-hover: #4C3ED6;
+    --dash-brand-soft: #EEF2FF;
+    --dash-brand-ring: rgba(90, 76, 230, 0.16);
+
+    /* Soothing Light Theme Canvas & Surfaces */
+    --dash-bg-canvas: #F4F6FA;
+    --dash-surface-card: #FFFFFF;
+    --dash-surface-sidebar: #FAFBFD;
+    --dash-surface-input: #F8FAFC;
+    --dash-surface-hover: #F1F5F9;
+    --dash-border: #E5E9F2;
+    --dash-border-subtle: #EDF1F7;
+
+    /* Typography */
+    --dash-text-primary: #1E293B;
+    --dash-text-secondary: #64748B;
+    --dash-text-muted: #94A3B8;
+
+    /* Soft Financial Semantic Tokens */
+    --dash-income: #16A34A;
+    --dash-income-bg: #ECFDF5;
+    --dash-income-border: #BBF7D0;
+
+    --dash-expense: #E11D48;
+    --dash-expense-bg: #FFF1F2;
+    --dash-expense-border: #FECDD3;
+
+    --dash-balance: #2563EB;
+    --dash-balance-bg: #EFF6FF;
+
+    /* Elevation & Transitions */
+    --dash-shadow-card: 0 4px 20px -2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.02);
+    --dash-shadow-dropdown: 0 14px 32px -6px rgba(15, 23, 42, 0.12), 0 4px 12px -2px rgba(15, 23, 42, 0.05);
+    --dash-transition-smooth: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+    --dash-sidebar-width: 250px;
+}
+
+/* Dark Theme Overrides */
+[data-theme="dark"] {
+    --dash-brand: #6366F1;
+    --dash-brand-hover: #7579FF;
+    --dash-brand-soft: rgba(99, 102, 241, 0.14);
+    --dash-brand-ring: rgba(99, 102, 241, 0.28);
+
+    --dash-bg-canvas: #0D1322;
+    --dash-surface-card: #161F33;
+    --dash-surface-sidebar: #111829;
+    --dash-surface-input: #0F1626;
+    --dash-surface-hover: #1E293B;
+    --dash-border: #263248;
+    --dash-border-subtle: #1D273B;
+
+    --dash-text-primary: #F1F5F9;
+    --dash-text-secondary: #94A3B8;
+    --dash-text-muted: #64748B;
+
+    --dash-income: #34D399;
+    --dash-income-bg: rgba(16, 185, 129, 0.14);
+    --dash-income-border: rgba(52, 211, 153, 0.28);
+
+    --dash-expense: #FB7185;
+    --dash-expense-bg: rgba(244, 63, 94, 0.14);
+    --dash-expense-border: rgba(251, 113, 133, 0.28);
+
+    --dash-balance: #60A5FA;
+    --dash-balance-bg: rgba(59, 130, 246, 0.14);
+
+    --dash-shadow-card: 0 8px 24px -4px rgba(0, 0, 0, 0.35), 0 0 0 1px rgba(255, 255, 255, 0.03);
+    --dash-shadow-dropdown: 0 18px 38px -8px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(255, 255, 255, 0.06);
+}
+
+/* 2. Base Layout Structure */
+.dash-layout {
+    display: flex;
+    min-height: 100vh;
+    background-color: var(--dash-bg-canvas);
+    color: var(--dash-text-primary);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    box-sizing: border-box;
+}
+
+.dash-layout *,
+.dash-layout *::before,
+.dash-layout *::after {
+    box-sizing: border-box;
+}
+
+/* 3. Left Sidebar Navigation (Navbar) */
+.dash-sidebar {
+    width: var(--dash-sidebar-width);
+    background-color: var(--dash-surface-sidebar);
+    border-right: 1px solid var(--dash-border);
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding: 1.5rem 1rem;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    z-index: 60;
+    transition: transform 0.32s cubic-bezier(0.16, 1, 0.3, 1),
+        background-color 0.3s ease,
+        border-color 0.3s ease;
+}
+
+.dash-sidebar-top {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+}
+
+.dash-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0 0.5rem;
+}
+
+.dash-brand-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--dash-brand), #4338CA);
+    color: #FFFFFF;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    box-shadow: 0 4px 12px rgba(90, 76, 230, 0.25);
+}
+
+.dash-brand-name {
+    font-size: 1.0625rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--dash-text-primary);
+}
+
+.dash-sidebar-close-btn {
+    display: none;
+    margin-left: auto;
+    background: none;
+    border: none;
+    color: var(--dash-text-secondary);
+    cursor: pointer;
+    padding: 0.25rem;
+    border-radius: 8px;
+}
+
+/* Nav Links */
+.dash-nav-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+}
+
+.dash-nav-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.72rem 0.9rem;
+    border-radius: 12px;
+    border: none;
+    background: transparent;
+    color: var(--dash-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-nav-item:hover {
+    background-color: var(--dash-surface-hover);
+    color: var(--dash-text-primary);
+    transform: translateX(3px);
+}
+
+.dash-nav-item.active {
+    background-color: var(--dash-brand-soft);
+    color: var(--dash-brand);
+}
+
+/* Financial Motto Card in Sidebar */
+.dash-motto-card {
+    margin-top: 0.5rem;
+    padding: 1.15rem 1rem;
+    border-radius: 16px;
+    background-color: var(--dash-surface-card);
+    border: 1px solid var(--dash-border);
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.6rem;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-motto-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 12px;
+    background-color: var(--dash-brand-soft);
+    color: var(--dash-brand);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.dash-motto-text {
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--dash-text-secondary);
+}
+
+/* Bottom Logout Button in Navbar */
+.dash-sidebar-bottom {
+    padding-top: 1rem;
+    border-top: 1px solid var(--dash-border);
+}
+
+.dash-sidebar-logout-btn {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    padding: 0.75rem 0.9rem;
+    border-radius: 12px;
+    border: 1px solid transparent;
+    background-color: transparent;
+    color: var(--dash-expense);
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-sidebar-logout-btn:hover {
+    background-color: var(--dash-expense-bg);
+    border-color: var(--dash-expense-border);
+    transform: translateX(3px);
+}
+
+/* Mobile Backdrop */
+.dash-sidebar-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background-color: rgba(15, 23, 42, 0.45);
+    backdrop-filter: blur(3px);
+    z-index: 50;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.25s ease;
+}
+
+.dash-sidebar-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* 4. Main Content Wrapper & Header */
+.dash-main-wrapper {
+    flex: 1;
+    margin-left: var(--dash-sidebar-width);
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    transition: margin-left 0.32s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dash-header {
+    height: 70px;
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background-color: var(--dash-bg-canvas);
+    border-bottom: 1px solid var(--dash-border-subtle);
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    backdrop-filter: blur(8px);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.dash-header-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.dash-hamburger-btn {
+    display: none;
+    background: var(--dash-surface-card);
+    border: 1px solid var(--dash-border);
+    color: var(--dash-text-primary);
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-hamburger-btn:hover {
+    background-color: var(--dash-surface-hover);
+}
+
+.dash-page-title {
+    margin: 0;
+    font-size: 1.375rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    color: var(--dash-text-primary);
+}
+
+.dash-header-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+}
+
+.dash-theme-btn {
+    width: 38px;
+    height: 38px;
+    border-radius: 10px;
+    border: 1px solid var(--dash-border);
+    background-color: var(--dash-surface-card);
+    color: var(--dash-text-secondary);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-theme-btn:hover {
+    color: var(--dash-text-primary);
+    background-color: var(--dash-surface-hover);
+    transform: translateY(-1px);
+}
+
+/* Profile Trigger & Popup Modal Dropdown */
+.dash-profile-menu-container {
+    position: relative;
+}
+
+.dash-profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.35rem 0.65rem 0.35rem 0.4rem;
+    border-radius: 9999px;
+    border: 1px solid var(--dash-border);
+    background-color: var(--dash-surface-card);
+    color: var(--dash-text-primary);
+    cursor: pointer;
+    font-family: inherit;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-profile-trigger:hover,
+.dash-profile-trigger.active {
+    border-color: var(--dash-brand);
+    box-shadow: 0 0 0 3px var(--dash-brand-ring);
+}
+
+.dash-profile-avatar {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
+
+.dash-profile-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dash-profile-name {
+    font-size: 0.85rem;
+    font-weight: 600;
+}
+
+.dash-profile-chevron {
+    color: var(--dash-text-secondary);
+    transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.dash-profile-chevron.rotated {
+    transform: rotate(180deg);
+}
+
+/* Profile Modal Popup Below Header */
+.dash-profile-dropdown {
+    position: absolute;
+    top: calc(100% + 10px);
+    right: 0;
+    width: 220px;
+    background-color: var(--dash-surface-card);
+    border: 1px solid var(--dash-border);
+    border-radius: 16px;
+    box-shadow: var(--dash-shadow-dropdown);
+    padding: 0.5rem;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-8px) scale(0.96);
+    transform-origin: top right;
+    transition: opacity 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        transform 0.22s cubic-bezier(0.16, 1, 0.3, 1),
+        visibility 0.22s;
+    z-index: 80;
+}
+
+.dash-profile-dropdown.open {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0) scale(1);
+}
+
+.dash-dropdown-user-header {
+    padding: 0.55rem 0.75rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+}
+
+.dash-dropdown-user-name {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--dash-text-primary);
+}
+
+.dash-dropdown-user-email {
+    font-size: 0.72rem;
+    color: var(--dash-text-secondary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-dropdown-divider {
+    height: 1px;
+    background-color: var(--dash-border);
+    margin: 0.35rem 0;
+}
+
+.dash-dropdown-item {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    gap: 0.65rem;
+    padding: 0.6rem 0.75rem;
+    border-radius: 10px;
+    border: none;
+    background: transparent;
+    color: var(--dash-text-primary);
+    font-size: 0.825rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    text-align: left;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-dropdown-item:hover {
+    background-color: var(--dash-surface-hover);
+    color: var(--dash-brand);
+}
+
+.dash-dropdown-item.danger {
+    color: var(--dash-expense);
+}
+
+.dash-dropdown-item.danger:hover {
+    background-color: var(--dash-expense-bg);
+    color: var(--dash-expense);
+}
+
+/* 5. Main Content Area & Entrance Transition */
+@keyframes dashFadeSlideUp {
+    from {
+        opacity: 0;
+        transform: translateY(12px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dash-content {
+    padding: 1.75rem 2rem 2.5rem 2rem;
+    max-width: 1360px;
+    width: 100%;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+    animation: dashFadeSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* 6. Top 3 Financial Metric Cards */
+.dash-metrics-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1.25rem;
+}
+
+.dash-metric-card {
+    background-color: var(--dash-surface-card);
+    border: 1px solid var(--dash-border);
+    border-radius: 18px;
+    padding: 1.35rem 1.5rem;
+    box-shadow: var(--dash-shadow-card);
+    display: flex;
+    align-items: center;
+    gap: 1.15rem;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-metric-card:hover {
+    transform: translateY(-2px);
+    border-color: var(--dash-brand-ring);
+}
+
+.dash-metric-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-metric-icon.income {
+    background-color: var(--dash-income);
+    color: #FFFFFF;
+}
+
+.dash-metric-icon.expense {
+    background-color: var(--dash-expense);
+    color: #FFFFFF;
+}
+
+.dash-metric-icon.balance {
+    background-color: var(--dash-balance);
+    color: #FFFFFF;
+}
+
+.dash-metric-details {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    min-width: 0;
+}
+
+.dash-metric-label {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--dash-text-secondary);
+}
+
+.dash-metric-value {
+    font-size: 1.5rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-metric-value.income {
+    color: var(--dash-income);
+}
+
+.dash-metric-value.expense {
+    color: var(--dash-expense);
+}
+
+.dash-metric-value.balance {
+    color: var(--dash-balance);
+}
+
+.dash-metric-trend {
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.dash-metric-trend.positive {
+    color: var(--dash-income);
+}
+
+.dash-metric-trend.negative {
+    color: var(--dash-expense);
+}
+
+/* 7. Main Workspace Grid (Add Transaction & Recent Transactions) */
+.dash-workspace-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.dash-panel-card {
+    background-color: var(--dash-surface-card);
+    border: 1px solid var(--dash-border);
+    border-radius: 20px;
+    padding: 1.65rem;
+    box-shadow: var(--dash-shadow-card);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.dash-panel-title {
+    margin: 0 0 1.25rem 0;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--dash-text-primary);
+}
+
+/* Add New Transaction Form */
+.dash-tx-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.1rem;
+}
+
+.dash-form-row-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.dash-field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+}
+
+.dash-date-field {
+    max-width: 50%;
+}
+
+.dash-label {
+    font-size: 0.78rem;
+    font-weight: 600;
+    color: var(--dash-text-primary);
+}
+
+.dash-input,
+.dash-select {
+    width: 100%;
+    padding: 0.68rem 0.875rem;
+    font-size: 0.875rem;
+    font-family: inherit;
+    color: var(--dash-text-primary);
+    background-color: var(--dash-surface-input);
+    border: 1px solid var(--dash-border);
+    border-radius: 12px;
+    outline: none;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-input::placeholder {
+    color: var(--dash-text-muted);
+}
+
+.dash-input:focus,
+.dash-select:focus {
+    background-color: var(--dash-surface-card);
+    border-color: var(--dash-brand);
+    box-shadow: 0 0 0 3px var(--dash-brand-ring);
+}
+
+/* Income / Expense Type Toggle Buttons */
+.dash-type-toggle {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.6rem;
+}
+
+.dash-type-btn {
+    padding: 0.62rem 0.75rem;
+    border-radius: 12px;
+    border: 1px solid var(--dash-border);
+    background-color: var(--dash-surface-input);
+    color: var(--dash-text-secondary);
+    font-size: 0.825rem;
+    font-weight: 600;
+    font-family: inherit;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.35rem;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-type-btn.income.active {
+    background-color: var(--dash-income-bg);
+    border-color: var(--dash-income-border);
+    color: var(--dash-income);
+}
+
+.dash-type-btn.expense.active {
+    background-color: var(--dash-expense-bg);
+    border-color: var(--dash-expense-border);
+    color: var(--dash-expense);
+}
+
+.dash-form-error {
+    margin: 0;
+    font-size: 0.78rem;
+    color: var(--dash-expense);
+    font-weight: 500;
+}
+
+.dash-submit-btn {
+    margin-top: 0.35rem;
+    width: 100%;
+    padding: 0.82rem 1rem;
+    border-radius: 12px;
+    border: none;
+    background-color: var(--dash-brand);
+    color: #FFFFFF;
+    font-size: 0.875rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    box-shadow: 0 4px 14px rgba(90, 76, 230, 0.28);
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-submit-btn:hover {
+    background-color: var(--dash-brand-hover);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 18px rgba(90, 76, 230, 0.36);
+}
+
+.dash-submit-btn:active {
+    transform: translateY(0);
+}
+
+/* Recent Transactions Header & Controls */
+.dash-recent-header {
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+    margin-bottom: 1.15rem;
+}
+
+.dash-recent-header .dash-panel-title {
+    margin-bottom: 0;
+}
+
+.dash-recent-controls {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.dash-filter-select {
+    padding: 0.58rem 0.85rem;
+    border-radius: 10px;
+    border: 1px solid var(--dash-border);
+    background-color: var(--dash-surface-input);
+    color: var(--dash-text-primary);
+    font-size: 0.825rem;
+    font-weight: 600;
+    font-family: inherit;
+    outline: none;
+    cursor: pointer;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-filter-select:focus {
+    border-color: var(--dash-brand);
+}
+
+.dash-search-box {
+    position: relative;
+    flex: 1;
+    display: flex;
+    align-items: center;
+}
+
+.dash-search-input {
+    width: 100%;
+    padding: 0.58rem 2.25rem 0.58rem 0.875rem;
+    border-radius: 10px;
+    border: 1px solid var(--dash-border);
+    background-color: var(--dash-surface-input);
+    color: var(--dash-text-primary);
+    font-size: 0.825rem;
+    font-family: inherit;
+    outline: none;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-search-input:focus {
+    background-color: var(--dash-surface-card);
+    border-color: var(--dash-brand);
+    box-shadow: 0 0 0 3px var(--dash-brand-ring);
+}
+
+.dash-search-icon {
+    position: absolute;
+    right: 0.75rem;
+    color: var(--dash-text-muted);
+    pointer-events: none;
+}
+
+/* Transactions List Rows */
+@keyframes txRowEnter {
+    from {
+        opacity: 0;
+        transform: translateY(6px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.dash-tx-list {
+    display: flex;
+    flex-direction: column;
+}
+
+.dash-tx-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.85rem 0.5rem;
+    border-bottom: 1px solid var(--dash-border-subtle);
+    border-radius: 10px;
+    animation: txRowEnter 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-tx-item:last-child {
+    border-bottom: none;
+}
+
+.dash-tx-item:hover {
+    background-color: var(--dash-surface-hover);
+}
+
+.dash-tx-left {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    min-width: 0;
+}
+
+.dash-tx-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.dash-tx-icon.income {
+    background-color: var(--dash-income-bg);
+    color: var(--dash-income);
+}
+
+.dash-tx-icon.expense {
+    background-color: var(--dash-expense-bg);
+    color: var(--dash-expense);
+}
+
+.dash-tx-info {
+    display: flex;
+    flex-direction: column;
+    gap: 0.15rem;
+    min-width: 0;
+}
+
+.dash-tx-title {
+    font-size: 0.9rem;
+    font-weight: 700;
+    color: var(--dash-text-primary);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.dash-tx-meta {
+    font-size: 0.74rem;
+    color: var(--dash-text-secondary);
+}
+
+.dash-tx-right {
+    display: flex;
+    align-items: center;
+    gap: 0.85rem;
+    flex-shrink: 0;
+}
+
+.dash-tx-amount {
+    font-size: 0.925rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+}
+
+.dash-tx-amount.income {
+    color: var(--dash-income);
+}
+
+.dash-tx-amount.expense {
+    color: var(--dash-expense);
+}
+
+.dash-tx-delete-btn {
+    background: none;
+    border: none;
+    color: var(--dash-text-muted);
+    cursor: pointer;
+    padding: 0.35rem;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-tx-delete-btn:hover {
+    background-color: var(--dash-expense-bg);
+    color: var(--dash-expense);
+}
+
+.dash-empty-state {
+    padding: 2.25rem 1rem;
+    text-align: center;
+    font-size: 0.85rem;
+    color: var(--dash-text-secondary);
+}
+
+.dash-recent-footer {
+    margin-top: 0.75rem;
+    padding-top: 0.85rem;
+    border-top: 1px solid var(--dash-border-subtle);
+    text-align: center;
+}
+
+.dash-view-all-btn {
+    background: none;
+    border: none;
+    color: var(--dash-brand);
+    font-size: 0.825rem;
+    font-weight: 700;
+    font-family: inherit;
+    cursor: pointer;
+    transition: var(--dash-transition-smooth);
+}
+
+.dash-view-all-btn:hover {
+    text-decoration: underline;
+    opacity: 0.88;
+}
+
+/* ==========================================================================
+8. Responsive Breakpoints (Tablet & Mobile Devices)
+========================================================================== */
+
+/* Tablet Screens (<= 1024px) */
+@media (max-width: 1024px) {
+    .dash-sidebar {
+        transform: translateX(-100%);
+    }
+
+    .dash-sidebar.open {
+        transform: translateX(0);
+        box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+    }
+
+    .dash-sidebar-close-btn {
+        display: flex;
+    }
+
+    .dash-sidebar-backdrop {
+        display: block;
+    }
+
+    .dash-main-wrapper {
+        margin-left: 0;
+    }
+
+    .dash-hamburger-btn {
+        display: flex;
+    }
+
+    .dash-metrics-grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+    }
+
+    .dash-workspace-grid {
+        grid-template-columns: 1fr;
+    }
+}
+
+/* Mobile Screens (<= 768px) */
+@media (max-width: 768px) {
+    .dash-header {
+        padding: 0 1.15rem;
+        height: 64px;
+    }
+
+    .dash-page-title {
+        font-size: 1.2rem;
+    }
+
+    .dash-content {
+        padding: 1.25rem 1.15rem 2rem 1.15rem;
+        gap: 1.25rem;
+    }
+
+    .dash-metrics-grid {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+    }
+
+    .dash-metric-card {
+        padding: 1.15rem 1.25rem;
+    }
+
+    .dash-panel-card {
+        padding: 1.25rem;
+    }
+
+    .dash-form-row-2 {
+        grid-template-columns: 1fr;
+        gap: 0.85rem;
+    }
+
+    .dash-date-field {
+        max-width: 100%;
+    }
+}
+
+/* Compact Mobile Screens (<= 420px) */
+@media (max-width: 420px) {
+    .dash-profile-name {
+        display: none;
+    }
+
+    .dash-recent-controls {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .dash-tx-item {
+        padding: 0.75rem 0.25rem;
+    }
+
+    .dash-tx-amount {
+        font-size: 0.85rem;
+    }
+}

@@ -8,7 +8,7 @@ const createTransaction = asyncHandler(async (req, res) => {
     const { user, title, amount, type, category, date } = req.body;
 
     if (
-        [user, title, amount, type, category, date].some(field => field?.trim() === "" || field === undefined)
+        [user, title, amount, type, category, date].some(field => field === "" || field === undefined)
     ) {
         throw new ApiError(400, "All fields are required");
     }
