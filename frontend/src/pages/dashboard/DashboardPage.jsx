@@ -8,13 +8,14 @@ import { renderCategoryIcon } from "../../constants";
 import { formatDate } from "../../utils/formatDate.js";
 import { formatCurrency } from "../../utils/formatCurrency.js";
 import { ModalPopup } from "../../components/ModalPopup.jsx";
+import { Loader } from "../../components/Loader.jsx";
 import "./DashboardPage.css";
 
 
 export function DashboardPage() {
 
     const { theme, setTheme } = useTheme();
-    const { user, getUser, logoutUser } = useAuth();
+    const { user, isLoading, setIsLoading, getUser, logoutUser } = useAuth();
     const {
         transactions,
         setTransactions,
@@ -53,8 +54,11 @@ export function DashboardPage() {
     const profileDropdownRef = useRef(null);
 
     useEffect(() => {
+        setIsLoading(true);
+
         if (!user) getUser();
         if (!transactions?.length) getTransactionData();
+        if (user && transactions) setIsLoading(false);
     }, []);
 
     // Close profile dropdown when clicking outside
@@ -99,6 +103,8 @@ export function DashboardPage() {
             return;
         }
 
+        setIsLoading(true);
+
         const newTx = {
             user: user._id,
             title: title.trim(),
@@ -111,11 +117,14 @@ export function DashboardPage() {
         const { success, message, data } = await addTransaction(newTx);
 
         if (success) {
+            setIsLoading(false);
+
             setModal({
                 isOpen: true,
                 type: 'success',
                 title: 'Added',
                 message: message,
+                autoCloseDuration: 2000,
             });
 
             setTransactions((prev) => [data, ...prev]);
@@ -125,11 +134,14 @@ export function DashboardPage() {
             setAmount('');
 
         } else {
+            setIsLoading(false);
+
             setModal({
                 isOpen: true,
                 type: 'error',
                 title: 'An error occurred.',
                 message: message,
+                autoCloseDuration: 2000,
             });
         }
 
@@ -137,27 +149,35 @@ export function DashboardPage() {
 
     // Handle deleting a transaction
     const handleDeleteTransaction = async (id) => {
+        setIsLoading(true);
+
         const { success, message } = await deleteTransaction(id);
 
         if (success) {
+            setIsLoading(false);
+
             setModal({
                 isOpen: true,
                 type: 'success',
                 title: 'Deleted',
-                message: message
+                message: message,
+                autoCloseDuration: 2000,
             });
 
             setTransactions((prev) => prev.filter((item) => item._id !== id));
 
         } else {
+            setIsLoading(false);
+
             setModal({
                 isOpen: true,
                 type: 'error',
                 title: 'An error occurred.',
-                message: message
+                message: message,
+                autoCloseDuration: 2000,
             });
         }
-        
+
     };
 
     // Handle navigation selection
@@ -178,7 +198,10 @@ export function DashboardPage() {
                 title={modal.title}
                 message={modal.message}
                 onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
+                autoCloseDuration={modal.autoCloseDuration}
             />
+
+            {isLoading ? <Loader /> : ''}
 
             {/* Mobile Sidebar Backdrop Overlay */}
             <div
