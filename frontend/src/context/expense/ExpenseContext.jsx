@@ -6,6 +6,7 @@ import { useState, useMemo } from "react";
 function ExpenseProvider({ children }) {
 
     const [transactions, setTransactions] = useState([]);
+    const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
 
     const summary = useMemo(() => {
         return transactions.reduce(
@@ -97,11 +98,13 @@ function ExpenseProvider({ children }) {
             value={{
                 transactions,
                 summary,
+                isMobileSidebarOpen,
                 setTransactions,
                 getTransactionData,
                 addTransaction,
                 deleteTransaction,
-                updateTransaction
+                updateTransaction,
+                setIsMobileSidebarOpen,
             }}
         >
             {children}
