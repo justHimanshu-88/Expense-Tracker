@@ -6,6 +6,8 @@ import { CATEGORIES, renderCategoryIcon } from "../../constants";
 import { formatDate } from "../../utils/formatDate.js";
 import { formatCurrency } from "../../utils/formatCurrency.js";
 import { Navbar } from "../../components/Navbar";
+import { ModalPopup } from "../../components/ModalPopup";
+import { Loader } from "../../components/Loader";
 import "./TransactionsPage.css";
 
 
@@ -14,8 +16,15 @@ const ITEMS_PER_PAGE = 8;
 export function TransactionsPage() {
 
     const { theme, setTheme } = useTheme();
-    const { user } = useAuth();
-    const { transactions, setTransactions, setIsMobileSidebarOpen } = useExpense();
+    const { user, isLoading, setIsLoading } = useAuth();
+    const {
+        transactions,
+        setTransactions,
+        setIsMobileSidebarOpen,
+        addTransaction,
+        updateTransaction,
+        deleteTransaction
+    } = useExpense();
 
     // Profile Menu state
     const [isProfileMenuOpen, setIsProfileMenuOpen] = useState(false);
@@ -44,6 +53,14 @@ export function TransactionsPage() {
     // Toast feedback state
     const [toastMessage, setToastMessage] = useState('');
 
+    // Modal state
+    const [modal, setModal] = useState({
+        isOpen: false,
+        type: '',
+        title: '',
+        message: '',
+    });
+
     // Close profile dropdown on outside click
     useEffect(() => {
         const handleOutsideClick = (e) => {
@@ -59,7 +76,7 @@ export function TransactionsPage() {
     // Auto-hide toast notification
     useEffect(() => {
         if (!toastMessage) return;
-        const timer = setTimeout(() => setToastMessage(''), 3000);
+        const timer = setTimeout(() => setToastMessage(''), 5000);
         return () => clearTimeout(timer);
     }, [toastMessage]);
 
@@ -146,7 +163,7 @@ export function TransactionsPage() {
     };
 
     // Save new or updated transaction
-    const handleFormSubmit = (e) => {
+    const handleFormSubmit = async (e) => {
         e.preventDefault();
         setFormError('');
 
@@ -162,52 +179,127 @@ export function TransactionsPage() {
         }
 
         if (editingTx) {
-            
-            setTransactions((prev) =>
-                prev.map((item) =>
-                    item._id === editingTx._id
-                        ? {
-                            ...item,
-                            title: formTitle.trim(),
-                            amount: numericAmount,
-                            type: formType,
-                            category: formCategory,
-                            date: formDate,
-                        }
-                        : item
-                )
-            );
-            setToastMessage('Transaction updated successfully.');
+            setIsLoading(true);
+
+            const id = editingTx._id;
+            const data = {
+                title: formTitle.trim(),
+                amount: numericAmount,
+                type: formType,
+                category: formCategory,
+                date: formDate
+            };
+
+            const { success, message } = await updateTransaction(id, data);
+
+            if (success) {
+                setIsLoading(false);
+
+                setTransactions((prev) =>
+                    prev.map((item) =>
+                        item._id === editingTx._id
+                            ? {
+                                ...item,
+                                title: formTitle.trim(),
+                                amount: numericAmount,
+                                type: formType,
+                                category: formCategory,
+                                date: formDate,
+                            }
+                            : item
+                    )
+                );
+                setToastMessage('Transaction updated successfully.');
+
+            } else {
+                setIsLoading(false);
+
+                setModal({
+                    isOpen: true,
+                    type: 'error',
+                    title: 'An error occurred!',
+                    message: message,
+                });
+            }
 
         } else {
-            
-            const newEntry = {
-                id: `tx-${Date.now()}`,
+            setIsLoading(true);
+
+            const newTx = {
+                user: user._id,
                 title: formTitle.trim(),
                 amount: numericAmount,
                 type: formType,
                 category: formCategory,
                 date: formDate || new Date().toISOString().split('T')[0],
             };
-            setTransactions((prev) => [newEntry, ...prev]);
-            setToastMessage('New transaction added.');
+
+            const { success, message, data } = await addTransaction(newTx);
+
+            if (success) {
+                setIsLoading(false);
+
+                setTransactions((prev) => [data, ...prev]);
+                setToastMessage('New transaction added.');
+
+            } else {
+                setIsLoading(false);
+
+                setModal({
+                    isOpen: true,
+                    type: 'error',
+                    title: 'An error occurred!',
+                    message: message,
+                });
+            }
         }
 
         setIsFormModalOpen(false);
     };
 
     // Confirm delete transaction
-    const handleConfirmDelete = () => {
+    const handleConfirmDelete = async () => {
         if (!deleteTarget) return;
-        
-        setTransactions((prev) => prev.filter((item) => item._id !== deleteTarget._id));
-        setToastMessage(`Deleted "${deleteTarget.title}".`);
+
+        setIsLoading(true);
+
+        const id = deleteTarget._id;
+        const { success, message } = await deleteTransaction(id);
+
+        if (success) {
+            setIsLoading(false);
+
+            setTransactions((prev) => prev.filter((item) => item._id !== deleteTarget._id));
+            setToastMessage(`Deleted "${deleteTarget.title}".`);
+
+        } else {
+            setIsLoading(false);
+
+            setModal({
+                isOpen: true,
+                type: 'error',
+                title: 'An error occurred!',
+                message: message,
+            });
+        }
+
         setDeleteTarget(null);
     };
 
 
     return (
         <div className="tx-layout" data-theme={theme}>
+
+            {/* Modal Popup */}
+            <ModalPopup
+                isOpen={modal.isOpen}
+                type={modal.type}
+                title={modal.title}
+                message={modal.message}
+                onClose={() => setModal((prev) => ({ ...prev, isOpen: false }))}
+            />
+
+            {isLoading ? <Loader /> : ''}
 
             {/* Left Sidebar Navigation (Navbar) */}
             <Navbar />
@@ -800,7 +892,7 @@ export function TransactionsPage() {
                             </button>
                         </div>
                         <p className="tx-confirm-text">
-                            Are you sure you want to delete <strong>"{deleteTarget.title}"</strong> (₹{' '}
+                            Are you sure you want to delete <strong>"{deleteTarget.title}"</strong> ({' '}
                             {formatCurrency(deleteTarget.amount)})? This action cannot be undone.
                         </p>
                         <div className="tx-modal-footer">

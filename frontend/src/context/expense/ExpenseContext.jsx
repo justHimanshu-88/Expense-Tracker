@@ -55,7 +55,7 @@ function ExpenseProvider({ children }) {
 
             return {
                 success: false,
-                message: error.response?.data?.message || error.message,
+                message: error.response?.data?.message || error.message || 'something went wrong',
             };
         }
     };
@@ -72,10 +72,10 @@ function ExpenseProvider({ children }) {
             }
 
         } catch (error) {
-            console.log(error.response.data)
+
             return {
                 success: false,
-                message: error.response?.data?.message || error.message,
+                message: error.response?.data?.message || error.message || 'something went wrong',
             };
         }
     };
@@ -85,11 +85,18 @@ function ExpenseProvider({ children }) {
             const response = await api.patch(`/transaction/update/${transactionId}`, data);
 
             if (response.status === 200) {
-                console.log(response)
+                return {
+                    success: true,
+                    message: response?.data?.message,
+                };
             }
 
         } catch (error) {
-            console.log(error.response)
+
+            return {
+                success: false,
+                message: error.response?.data?.message || error.message || 'something went wrong',
+            };
         }
     }
 
