@@ -47,7 +47,7 @@ const updateTransaction = asyncHandler(async (req, res) => {
     if (!transaction) throw new ApiError(404, "Transaction does not exists");
 
     if (title?.trim()) transaction.title = title;
-    if (amount?.trim()) transaction.amount = amount;
+    if (amount) transaction.amount = amount;
     if (type?.trim()) transaction.type = type;
     if (category?.trim()) transaction.category = category;
     if (date?.trim()) transaction.date = date;
