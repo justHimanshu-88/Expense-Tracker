@@ -16,10 +16,12 @@ const ITEMS_PER_PAGE = 8;
 export function TransactionsPage() {
 
     const { theme, setTheme } = useTheme();
-    const { user, isLoading, setIsLoading } = useAuth();
+    const { user, } = useAuth();
     const {
         transactions,
+        isLoading,
         setTransactions,
+        setIsLoading,
         setIsMobileSidebarOpen,
         addTransaction,
         updateTransaction,
@@ -781,6 +783,7 @@ export function TransactionsPage() {
                                     placeholder="e.g. Weekly Groceries"
                                     value={formTitle}
                                     onChange={(e) => setFormTitle(e.target.value)}
+                                    autoComplete="off"
                                 />
                             </div>
 

@@ -15,12 +15,13 @@ import "./DashboardPage.css";
 export function DashboardPage() {
 
     const { theme, setTheme } = useTheme();
-    const { user, isLoading, setIsLoading, getUser, logoutUser } = useAuth();
+    const { user, logoutUser, } = useAuth();
     const {
         transactions,
+        isLoading,
         setTransactions,
+        setIsLoading,
         summary,
-        getTransactionData,
         addTransaction,
         deleteTransaction,
     } = useExpense();
@@ -52,14 +53,6 @@ export function DashboardPage() {
     });
 
     const profileDropdownRef = useRef(null);
-
-    useEffect(() => {
-        setIsLoading(true);
-
-        if (!user) getUser();
-        if (!transactions?.length) getTransactionData();
-        if (user && transactions) setIsLoading(false);
-    }, []);
 
     // Close profile dropdown when clicking outside
     useEffect(() => {
