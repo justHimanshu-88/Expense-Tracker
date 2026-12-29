@@ -1,51 +1,60 @@
 import AuthContext from "./context.js";
 import api from "../../api/axios.js";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 function AuthProvider({ children }) {
 
     const [user, setUser] = useState(null);
     const [isAuthenticated, setIsAuthenticated] = useState(false);
-    const [isLoading, setIsLoading] = useState(false);
+    const [authLoading, setAuthLoading] = useState(true);
+
+    useEffect(() => {
+        getUser();
+    }, []);
 
     async function getUser() {
         try {
-            setIsLoading(true);
+            setAuthLoading(true);
 
             const response = await api.get("/user/current-user");
 
             if (response.status === 200) {
                 setUser(response?.data?.data);
                 setIsAuthenticated(true);
-                setIsLoading(false);
+
+                return {
+                    success: true,
+                    message: response?.data?.message
+                };
             }
 
         } catch (error) {
-            console.log(error.response)
+            console.log(error.response || error.message);
+            setUser(null);
+            setIsAuthenticated(false);
+
+            return {
+                success: false,
+                message: error.response?.data?.message || error.message || 'Something went wrong',
+            };
 
         } finally {
-            setIsLoading(false);
+            setAuthLoading(false);
         }
     };
 
     async function logoutUser() {
         try {
-            setIsLoading(true);
-
-            const response = await api.post("/user/logout");
-
-            if (response.status === 200) {
-                setUser(null);
-                setIsAuthenticated(false);
-                setIsLoading(false);
-                window.location.href = "/";
-            }
+            setAuthLoading(true);
+            await api.post("/user/logout");
 
         } catch (error) {
-            console.log(error.response)
+            console.log(error.response || error.message)
 
         } finally {
-            setIsLoading(false);
+            setUser(null);
+            setIsAuthenticated(false);
+            setAuthLoading(false);
         }
     };
 
@@ -54,10 +63,10 @@ function AuthProvider({ children }) {
             value={{
                 user,
                 isAuthenticated,
-                isLoading,
+                authLoading,
                 setUser,
                 setIsAuthenticated,
-                setIsLoading,
+                setAuthLoading,
                 getUser,
                 logoutUser,
             }}

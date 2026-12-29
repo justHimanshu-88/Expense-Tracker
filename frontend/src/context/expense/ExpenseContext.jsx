@@ -1,12 +1,28 @@
 import ExpenseContext from "./context.js";
 import api from "../../api/axios.js";
-import { useState, useMemo } from "react";
+import useAuth from "../auth/useAuth.jsx";
+import { useState, useEffect, useMemo } from "react";
 
 
 function ExpenseProvider({ children }) {
 
+    const { user } = useAuth();
+
     const [transactions, setTransactions] = useState([]);
     const [isMobileSidebarOpen, setIsMobileSidebarOpen] = useState(false);
+    const [isLoading, setIsLoading] = useState(true);
+
+    useEffect(() => {
+        (() => {
+            if (!user?._id) {
+                setTransactions([]);
+                return;
+            }
+
+            getTransactionData();
+        })();
+
+    }, [user?._id]);
 
     const summary = useMemo(() => {
         return transactions.reduce(
@@ -28,6 +44,8 @@ function ExpenseProvider({ children }) {
 
     async function getTransactionData() {
         try {
+            setIsLoading(true);
+
             const response = await api.get("/user/transaction-history");
 
             if (response?.status === 200 && response?.data?.data) {
@@ -35,7 +53,10 @@ function ExpenseProvider({ children }) {
             }
 
         } catch (error) {
-            console.log(error.response?.data)
+            console.log(error.response || error.message)
+
+        } finally {
+            setIsLoading(false);
         }
     };
 
@@ -45,7 +66,7 @@ function ExpenseProvider({ children }) {
 
             if (response.status === 201) {
                 return {
-                    success: true, 
+                    success: true,
                     message: response?.data?.message,
                     data: response?.data?.data,
                 };
@@ -106,12 +127,14 @@ function ExpenseProvider({ children }) {
                 transactions,
                 summary,
                 isMobileSidebarOpen,
+                isLoading,
                 setTransactions,
                 getTransactionData,
                 addTransaction,
                 deleteTransaction,
                 updateTransaction,
                 setIsMobileSidebarOpen,
+                setIsLoading,
             }}
         >
             {children}

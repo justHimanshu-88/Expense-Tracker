@@ -54,7 +54,6 @@ api.interceptors.response.use(
             } catch (refreshError) {
 
                 processQueue(refreshError);
-                window.location.href = "/login";
                 return Promise.reject(refreshError);
 
             } finally {

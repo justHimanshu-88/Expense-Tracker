@@ -3,7 +3,7 @@ import { useLocalStorage } from "../../utils/useLocalStorage.jsx";
 
 function ThemeProvider({ children }) {
 
-    const [theme, setTheme] = useLocalStorage("theme", "light");
+    const [theme, setTheme] = useLocalStorage("app-theme", "light");
 
     return (
         <ThemeContext.Provider
